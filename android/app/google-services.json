@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "64038610203",
+    "project_id": "watch-store-app-a8b34",
+    "storage_bucket": "watch-store-app-a8b34.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:64038610203:android:400e4ef387a5f267825fbe",
+        "android_client_info": {
+          "package_name": "com.example.watchstore"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBU99mMh0r_mkPoTdyJQACrSas0xsKwUBw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:64038610203:android:36ba083bb878641d825fbe",
+        "android_client_info": {
+          "package_name": "com.omer.watchstore"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBU99mMh0r_mkPoTdyJQACrSas0xsKwUBw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
