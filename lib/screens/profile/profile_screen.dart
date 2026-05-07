@@ -1,14 +1,76 @@
+import 'package:firebase_auth/firebase_auth.dart' as auth;
 import 'package:flutter/material.dart';
 import 'package:watchstore/core/style/app_colors.dart';
 import 'package:watchstore/core/style/app_styles.dart';
 import 'package:watchstore/core/widgets/primay_button_widget.dart';
 import 'package:watchstore/screens/auth/login_screen.dart';
+import 'package:watchstore/screens/auth/models/user.dart' as local_user;
+import 'package:watchstore/screens/profile/service/profiel_service.dart';
+import 'package:watchstore/screens/auth/models/user.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
   @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  auth.User? _firebaseUser;
+  local_user.User? _appUser;
+  bool _isLoading = true;
+  final ProfileService _profileService = ProfileService();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserProfile();
+  }
+
+  Future<void> _loadUserProfile() async {
+    setState(() {
+      _isLoading = true;
+    });
+    try {
+      _firebaseUser = auth.FirebaseAuth.instance.currentUser;
+      if (_firebaseUser != null) {
+        _appUser = await _profileService.getUserProfile();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Error loading profile: $e")),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    if (_firebaseUser == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const LoginScreen()),
+          (route) => false,
+        );
+      });
+      return const SizedBox.shrink();
+    }
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -20,6 +82,7 @@ class ProfileScreen extends StatelessWidget {
         backgroundColor: Colors.white,
         elevation: 0,
         foregroundColor: AppColors.blackColor,
+       
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -52,8 +115,8 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              Text("John Doe", style: AppStyles.primaryHeadLinesStyle.copyWith(fontSize: 24)),
-              Text("johndoe@example.com", style: AppStyles.subtitlesStyles),
+              Text(_appUser?.fullname ?? "N/A", style: AppStyles.primaryHeadLinesStyle.copyWith(fontSize: 24)),
+              Text(_firebaseUser?.email ?? "N/A", style: AppStyles.subtitlesStyles),
               
               const SizedBox(height: 32),
               
@@ -61,22 +124,22 @@ class ProfileScreen extends StatelessWidget {
               _buildInfoItem(
                 icon: Icons.person_outline,
                 title: "Full Name",
-                value: "John Doe",
+                value: _appUser?.fullname ?? "N/A",
               ),
               _buildInfoItem(
                 icon: Icons.email_outlined,
                 title: "Email",
-                value: "johndoe@example.com",
+                value: _firebaseUser?.email ?? "N/A",
               ),
               _buildInfoItem(
                 icon: Icons.phone_outlined,
                 title: "Phone",
-                value: "+1 234 567 890",
+                value: _appUser?.phone ?? "N/A",
               ),
               _buildInfoItem(
                 icon: Icons.location_on_outlined,
                 title: "Address",
-                value: "123 Street Name, City, Country",
+                value: _appUser?.address ?? "N/A",
               ),
               
               const SizedBox(height: 40),
@@ -87,11 +150,14 @@ class ProfileScreen extends StatelessWidget {
                 buttonColor: Colors.red.shade50,
                 textColor: Colors.red,
                 icon: const Icon(Icons.logout, color: Colors.red, size: 20),
-                onPress: () {
-                  Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(builder: (context) => const LoginScreen()),
-                    (route) => false,
-                  );
+                onPress: () async {
+                  await auth.FirebaseAuth.instance.signOut();
+                  if (context.mounted) {
+                    Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(builder: (context) => const LoginScreen()),
+                      (route) => false,
+                    );
+                  }
                 },
               ),
               const SizedBox(height: 24),
@@ -101,7 +167,7 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
-
+  
   Widget _buildInfoItem({required IconData icon, required String title, required String value}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),

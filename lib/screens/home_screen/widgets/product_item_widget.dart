@@ -7,14 +7,16 @@ import 'package:watchstore/core/style/app_styles.dart';
 class ProductItemWidget extends StatelessWidget {
   final String title;
   final String price;
-  final double rate;
+  final String rate;
+  final String? imageUrl;
   final Function()? onTap;
   final Function()? onAddToCart;
   const ProductItemWidget({
     super.key,
     required this.title,
     required this.price,
-    this.rate = 0.0,
+    this.imageUrl,
+    required this.rate ,
     this.onTap,
     this.onAddToCart,
   });
@@ -30,7 +32,7 @@ class ProductItemWidget extends StatelessWidget {
             ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: CachedNetworkImage(
-                  imageUrl: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=1999&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+                  imageUrl: (imageUrl != null && imageUrl!.isNotEmpty) ? imageUrl! : "https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=1999&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
                   width: double.infinity,
                   height: 120,
                   fit: BoxFit.cover,
@@ -52,7 +54,7 @@ class ProductItemWidget extends StatelessWidget {
                 const Icon(Icons.star, color: Colors.amber, size: 16),
                 const SizedBox(width: 4),
                 Text(
-                  rate.toStringAsFixed(1),
+                  rate,
                   style: AppStyles.grey12MediumStyle.copyWith(fontSize: 12),
                 ),
               

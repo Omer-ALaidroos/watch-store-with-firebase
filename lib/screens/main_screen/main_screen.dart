@@ -1,7 +1,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:watchstore/core/style/app_colors.dart';
-import 'package:watchstore/screens/account/profile_screen.dart';
+import 'package:watchstore/screens/my_order/my_order_screen.dart';
+import 'package:watchstore/screens/profile/profile_screen.dart';
 import 'package:watchstore/screens/cart/cart_screen.dart';
 import 'package:watchstore/screens/home_screen/home_screen.dart';
 
@@ -18,10 +19,8 @@ class _MainScreenState extends State<MainScreen> {
   List<Widget> screens = [
    HomeScreen(),
    CartScreen(),
-   
-   
-    Container(child: Center(child: Text("My Orders Screen"))),
-    const ProfileScreen(),
+   MyOrderScreen(),
+   ProfileScreen(),
   ];
 
   @override

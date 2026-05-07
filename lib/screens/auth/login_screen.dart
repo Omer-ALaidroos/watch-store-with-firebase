@@ -4,6 +4,8 @@ import 'package:watchstore/core/style/app_styles.dart';
 import 'package:watchstore/core/widgets/custom_text_field.dart';
 import 'package:watchstore/core/widgets/primay_button_widget.dart';
 import 'package:watchstore/screens/auth/register_screen.dart';
+import 'package:watchstore/screens/auth/service/auth_service.dart';
+import 'package:watchstore/screens/main_screen/main_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -14,14 +16,16 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final formKey = GlobalKey<FormState>();
-  late TextEditingController username;
+  late TextEditingController email;
   late TextEditingController password;
+  final AuthService _authService = AuthService();
+  bool _isLoading = false;
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    username = TextEditingController();
+    email = TextEditingController();
     password = TextEditingController();
   }
 
@@ -53,14 +57,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 32),
-                Text("User Name", style: AppStyles.black16w500Style),
+                Text("Email", style: AppStyles.black16w500Style),
                 const SizedBox(height: 8),
                 CustomTextField(
-                  controller: username,
-                  hintText: "Enter Your User Name",
+                  controller: email,
+                  hintText: "Enter Your Email",
                   validator: (value) {
                     if (value!.isEmpty) {
-                      return "Enter Your User Name";
+                      return "Enter Your Email";
                     }
                     return null;
                   },
@@ -87,18 +91,44 @@ class _LoginScreenState extends State<LoginScreen> {
                   },
                 ),
                 const SizedBox(height: 55),
-                PrimayButtonWidget(
-                  buttonText: "Sign in",
-                  onPress: () {
-                    if (formKey.currentState!.validate()) {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const RegisterScreen(),
-                        ),
-                      );
-                    }
-                  },
-                ),
+                _isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : PrimayButtonWidget(
+                        buttonText: "Sign in",
+                        onPress: () async {
+                          if (formKey.currentState!.validate()) {
+                            setState(() {
+                              _isLoading = true;
+                            });
+                            try {
+                              await _authService.loginUser(
+                                email: email.text.trim(),
+                                password: password.text,
+                              );
+
+                              if (mounted) {
+                                Navigator.of(context).pushReplacement(
+                                  MaterialPageRoute(
+                                    builder: (context) => const MainScreen(),
+                                  ),
+                                );
+                              }
+                            } catch (e) {
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text("Email or password is incorrect")),
+                                );
+                              }
+                            } finally {
+                              if (mounted) {
+                                setState(() {
+                                  _isLoading = false;
+                                });
+                              }
+                            }
+                          }
+                        },
+                      ),
                 const Spacer(),
                 Center(
                   child: GestureDetector(

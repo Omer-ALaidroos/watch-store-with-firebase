@@ -2,9 +2,22 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:watchstore/core/style/app_styles.dart';
+import 'package:watchstore/screens/cart/service/cart_item.dart';
 
 class CartItemWidget extends StatelessWidget {
-  const CartItemWidget({super.key});
+  final CartItem item;
+  
+  final VoidCallback onIncrement;
+  final VoidCallback onDecrement;
+  final VoidCallback onDelete;
+
+  const CartItemWidget({
+    super.key,
+    required this.item,
+    required this.onIncrement,
+    required this.onDecrement,
+    required this.onDelete
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +35,7 @@ class CartItemWidget extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: CachedNetworkImage(
-                    imageUrl: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=1999&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+                    imageUrl: item.imageUrl ?? "https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=1999&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
                     width: 83,
                     height: 79,
                     fit: BoxFit.cover,
@@ -38,29 +51,36 @@ class CartItemWidget extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        "T Shirt",
-                        style: AppStyles.black15BoldStyle,
+                      Expanded(
+                        child: Text(
+                          item.title,
+                          maxLines: 1,
+                          style: AppStyles.black15BoldStyle,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      Spacer(),
-                      Icon(
-                        Icons.delete,
-                        color: Colors.red,
-                      )
+                      const Spacer(),
+                      IconButton(
+                        onPressed: onDelete,
+                        icon: const Icon(
+                          Icons.delete,
+                          color: Colors.red,
+                        ),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
                       Text(
-                        "1200 \$",
+                        item.price,
                         style: AppStyles.black15BoldStyle,
                       ),
-                      Spacer(),
+                      const Spacer(),
                       Row(
                         children: [
                           InkWell(
-                            onTap: () {},
+                            onTap: onIncrement,
                             child: Container(
                               width: 24,
                               height: 24,
@@ -70,20 +90,20 @@ class CartItemWidget extends StatelessWidget {
                                     Border.all(color: Colors.grey, width: 0.5),
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: Icon(
+                              child: const Icon(
                                 Icons.add,
                                 size: 16,
                               ),
                             ),
                           ),
-                          SizedBox(width: 8),
+                          const SizedBox(width: 8),
                           Text(
-                            "1",
+                            item.quantity.toString(),
                             style: AppStyles.black15BoldStyle,
                           ),
-                          SizedBox(width: 8),
+                          const SizedBox(width: 8),
                           InkWell(
-                            onTap: () {},
+                            onTap: onDecrement,
                             child: Container(
                               width: 24,
                               height: 24,
@@ -93,7 +113,7 @@ class CartItemWidget extends StatelessWidget {
                                     Border.all(color: Colors.grey, width: 0.5),
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: Icon(
+                              child: const Icon(
                                 Icons.remove,
                                 size: 16,
                               ),

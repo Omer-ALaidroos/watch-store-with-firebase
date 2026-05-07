@@ -9,7 +9,7 @@ class AppStyles {
       fontFamily:'Urbanist' ,
       fontSize: 30,
       fontWeight: FontWeight.bold,
-      color: AppColors.blackColor);
+      color: AppColors.primaryColor);
 
   static TextStyle subtitlesStyles = TextStyle(
       fontFamily:'Urbanist' ,

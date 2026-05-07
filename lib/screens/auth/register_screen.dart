@@ -5,6 +5,7 @@ import 'package:watchstore/core/style/app_styles.dart';
 import 'package:watchstore/core/widgets/custom_text_field.dart';
 import 'package:watchstore/core/widgets/primay_button_widget.dart';
 import 'package:watchstore/screens/auth/login_screen.dart';
+import 'package:watchstore/screens/auth/service/auth_service.dart';
 import 'package:watchstore/screens/main_screen/main_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -17,15 +18,21 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final formKey = GlobalKey<FormState>();
   late TextEditingController fullname;
-  late TextEditingController username;
+  late TextEditingController phone;
+  late TextEditingController address;
+  late TextEditingController email;
   late TextEditingController password;
   late TextEditingController confirmPassword;
+  final AuthService _authService = AuthService();
+  bool _isLoading = false;
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    username = TextEditingController();
+    phone = TextEditingController();
+    address = TextEditingController();
+    email = TextEditingController();
     password = TextEditingController();
     fullname = TextEditingController();
     confirmPassword = TextEditingController();
@@ -78,7 +85,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 5),
                   CustomTextField(
                     width: 300,
-                    controller: username,
+                    controller: phone,
                     hintText: "Enter Your Phone Number",
                     validator: (value) {
                       if (value!.isEmpty || value.length < 9 ) {
@@ -92,7 +99,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 5),
                   CustomTextField(
                     width: 300,
-                    controller: username,
+                    controller: address,
                     hintText: "Enter Your Address",
                     validator: (value) {
                       if (value!.isEmpty) {
@@ -106,7 +113,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 5),
                   CustomTextField(
                     width: 300,
-                    controller: username,
+                    controller: email,
                     hintText: "Enter Your Email",
                     validator: (value) {
                       if (value!.isEmpty || !value.contains("@") 
@@ -163,18 +170,57 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     },
                   ),
                   const SizedBox(height: 20),
-                  PrimayButtonWidget(
-                    buttonText: "Create Account",
-                    onPress: () {
-                         //if (formKey.currentState!.validate()) {
-                         Navigator.of(context).push(
-                           MaterialPageRoute(
-                             builder: (context) => const MainScreen(),
-                           ),
-                         );
-                       }
-                    //},
-                  ),
+                  _isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : PrimayButtonWidget(
+                          buttonText: "Create Account",
+                          onPress: () async {
+                            if (formKey.currentState!.validate()) {
+                              if (password.text != confirmPassword.text) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                      content: Text("Passwords do not match")),
+                                );
+                                return;
+                              }
+                              setState(() {
+                                _isLoading = true;
+                              });
+                              try {
+                                await _authService.registerUser(
+                                  email: email.text.trim(),
+                                  password: password.text,
+                                  fullname: fullname.text,
+                                  phone: phone.text,
+                                  address: address.text,
+                                );
+
+                                if (mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text("Account created successfully")),
+                                  );
+                                  Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute(
+                                      builder: (context) => const LoginScreen(),
+                                    ),
+                                  );
+                                }
+                              } catch (e) {
+                                if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text("Failed to create account")),
+                                  );
+                                }
+                              } finally {
+                                if (mounted) {
+                                  setState(() {
+                                    _isLoading = false;
+                                  });
+                                }
+                              }
+                            }
+                          },
+                        ),
                   const SizedBox(height: 40),
                   Center(
                     child: InkWell(
